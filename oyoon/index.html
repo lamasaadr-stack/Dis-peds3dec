@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بعيون طفل</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#ffe3d6;--ink:#3b2a4a;--mint:#bfe8d9;--lilac:#d9ccf5;--sun:#ffe08a;--coral:#f2705c;--paper:#fffaf3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Tajawal,Tahoma,sans-serif;overflow-x:clip;color-scheme:light}
+h1,h2,button,.big{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif}
+h1{font-size:clamp(38px,9vw,60px);line-height:1.1;margin:0;font-weight:800}
+h2{font-size:28px;line-height:1.2;margin:0 0 10px}
+p{margin:0 0 10px}
+button{font-size:17px;font-weight:600;color:var(--ink);border:0;border-radius:16px;min-height:46px;padding:6px 16px;background:var(--paper);cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.5;cursor:default}
+.w{max-width:900px;margin:auto;padding:0 18px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.w{padding-top:30px;padding-bottom:14px}
+header p{max-width:36em;font-size:19px;margin-top:6px}
+.goggles{position:relative;margin:0 14px;border:16px solid var(--coral);border-radius:84px 84px 100px 100px;background:#222;aspect-ratio:16/9}
+.goggles::before,.goggles::after{content:"";position:absolute;top:28%;height:38%;width:34px;background:var(--ink)}
+.goggles::before{inset-inline-start:-44px}.goggles::after{inset-inline-end:-44px}
+.clip{position:absolute;inset:0;overflow:hidden;border-radius:68px 68px 84px 84px}
+#c{width:100%;height:100%;display:block}
+.nose{position:absolute;bottom:-17px;left:50%;width:22%;aspect-ratio:2/1;translate:-50% 0;background:var(--bg);border:16px solid var(--coral);border-bottom:0;border-radius:999px 999px 0 0}
+#exit{display:none}
+body.phone{overflow:hidden}
+body.phone .goggles{position:fixed;inset:0;margin:0;border:0;border-radius:0;aspect-ratio:auto;z-index:9;background:#000}
+body.phone .clip{border-radius:0}body.phone .nose,body.phone .goggles::before,body.phone .goggles::after{display:none}
+body.phone #exit{display:block;position:fixed;z-index:10;top:8px;left:50%;translate:-50% 0}
+body.phone #c{touch-action:none;user-select:none;-webkit-user-select:none}
+@media(max-width:600px){.goggles{border-width:12px;border-radius:56px 56px 66px 66px;aspect-ratio:4/3}.clip{border-radius:44px 44px 54px 54px}.nose{border-width:12px;bottom:-13px}}
+</style>
+<header class="w"><h1>بعيون طفل</h1>
+<p>البس النظارة، وشوف المكان اللي قدامك زي ما يشوفه طفل عنده مشكلة في النظر.</p></header>
+<div class="w" style="overflow-x:clip"><div class="goggles"><div class="clip"><canvas id="c"></canvas></div><div class="nose"></div></div></div>
+<button id="exit">خروج</button>
+
+<style>
+#panel{margin-top:22px}
+#conds{margin-bottom:16px}
+#info{background:var(--mint);border-radius:26px;padding:20px 22px;min-height:200px}
+#info .row{margin-top:12px}
+#go{background:var(--lilac);margin-top:36px;padding:34px 0}
+#go .row{margin:14px 0}
+#go .main{background:var(--coral);color:#2a1022;font-size:20px;min-height:56px;padding:8px 26px}
+#msg{font-weight:700;min-height:1.6em}
+label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;height:22px;accent-color:var(--coral)}
+</style>
+<main>
+<section class="w" id="panel"><div class="row" id="conds"></div><div id="info" aria-live="polite"></div></section>
+
+<section id="go"><div class="w">
+<h2>شغّلها على اللي قدامك</h2>
+<div class="row"><button class="main" id="xr">ادخل VR</button><button id="phone">نظارة الجوال</button><button id="cam">جرّب الكاميرا هنا</button></div>
+<p id="msg" role="status"></p>
+<p>الصورة تُعالج داخل جهازك فقط، ولا تُسجَّل ولا تُرسل لأي مكان.</p>
+<label><input type="checkbox" id="swap">بدّل بين كاميرا اليمين واليسار (لو حسيت العمق مقلوب)</label>
+</div></section>
+
+<style>
+#how{padding:34px 0;background:var(--sun)}
+table{border-collapse:collapse;width:100%}td,th{text-align:start;padding:9px 0 9px 12px;border-bottom:2px solid #3b2a4a2e;vertical-align:top}th{white-space:nowrap}
+#safe{padding:34px 0 50px}li{margin-bottom:6px}ul{padding-inline-start:20px;margin:0}
+</style>
+<section id="how"><div class="w"><h2>التحكم داخل النظارة</h2>
+<table>
+<tr><th>زناد أو قرصة اليد اليمنى</th><td>الحالة التالية، أو تأكيد الإجابة</td></tr>
+<tr><th>زناد أو قرصة اليد اليسرى</th><td>تبديل العرض والمقارنة بالنظر الطبيعي، أو التنقل بين الخيارات</td></tr>
+<tr><th>العصا اليمنى</th><td>فوق وتحت للشدة، يمين ويسار للعين المصابة</td></tr>
+<tr><th>العصا اليسرى</th><td>ضبط ارتفاع الصورة وحجمها حتى تطابق الواقع</td></tr>
+<tr><th>نزّل راسك</th><td>كأنك تقرأ كتاب (نظر قريب). ارفعه للنظر البعيد</td></tr>
+<tr><th>نظارة الجوال</th><td>ضغطة قصيرة تعادل اليد اليمنى، وضغطة طويلة تعادل اليسرى</td></tr>
+</table></div></section>
+<section id="safe"><div class="w"><h2>قبل ما تلبسها</h2><ul>
+<li>جرّبها وأنت جالس، لأن الصورة فيها تأخير بسيط ومجال الرؤية أضيق من الطبيعي.</li>
+<li>لو حسيت بدوخة أو صداع، انزع النظارة. ازدواج الرؤية يتوقف تلقائيًا بعد 40 ثانية.</li>
+<li>التزم بالعمر الأدنى اللي تحدده الشركة المصنّعة للنظارة.</li>
+<li>هذي محاكاة تقريبية للتوعية، ولا تشخّص ولا تقيس النظر. لو لاحظت حول أو بياض في بؤبؤ عين طفلك، راجع طبيب العيون بدون تأخير.</li>
+</ul></div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), D=Math.PI/180;
+/* ============ المحتوى ============ */
+const C=[
+ {k:'normal',n:'نظر طبيعي',v:['طبيعي'],see:['القريب والبعيد واضحين.']},
+ {k:'myopia',n:'قصر النظر',v:['التأثير','نظر طبيعي'],see:['القريب واضح والبعيد مغبّش. في الشديد حتى الكتاب لازم يقرّب كثير.'],sign:'يقرّب من التلفزيون ويضيّق عيونه عشان يشوف السبورة',fix:'نظارة بعدسات مقعّرة'},
+ {k:'hyper',n:'طول النظر',v:['التأثير','نظر طبيعي'],see:['القريب هو الأصعب. الطفل يعوّض بالتركيز، فممكن يشوف زين لكن عيونه تتعب.'],sign:'صداع وتعب مع القراءة، وممكن يصير معه حول للداخل',fix:'نظارة بعدسات محدّبة'},
+ {k:'strab',n:'الحول',v:['ازدواج الرؤية','دماغ الطفل يتجاهل عين','نظر طبيعي'],see:['كل عين تنظر لاتجاه، فتطلع الصورة صورتين. هذا اللي يحسّه غالبًا الكبير لو صار له حول فجأة.','دماغ الطفل غالبًا يتجاهل صورة العين المنحرفة، فما يشتكي من شي، لكن يضعف إحساسه بالعمق وممكن يصير عنده كسل عين.'],sign:'عين تنحرف عن الثانية، أو يميّل راسه',fix:'تقييم سبب الانحراف، ثم نظارة أو جراحة حسب الحالة'},
+ {k:'ambly',n:'كسل العين',v:['العينين مفتوحة','غطّينا العين السليمة','نظر طبيعي'],see:['العين السليمة تغطي على الضعيفة، فالطفل ما يلاحظ شي. عشان كذا الفحص المبكر مهم.','هذي صورة العين الكسولة لوحدها: باهتة ومشوّشة، حتى لو كانت العين نفسها سليمة الشكل.'],sign:'ينزعج لما تتغطى عينه السليمة، وغالبًا ما يشتكي',fix:'علاج السبب، ثم تغطية العين السليمة بإشراف الطبيب'},
+ {k:'astig',n:'الاستجماتيزم',v:['التأثير','نظر طبيعي'],see:['الخطوط تتمدد باتجاه واحد، والتشويش في القريب والبعيد.'],sign:'يخلط بين الحروف المتشابهة ويضيّق عيونه',fix:'نظارة بعدسات أسطوانية'}
+];
+const LV=['خفيف','متوسط','شديد'], ROUNDS=5;
+const S={i:1,v:0,lv:1,eye:1,near:false,mode:'explore',view:'flat',q:null,camOn:false,t:0};
+let hudT=0;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const touch=()=>{hudT=performance.now();ui();hud()};
+const natural=()=>S.mode==='quiz'?S.q.step>1:S.v===C[S.i].v.length-1;
+
+function setCond(i){S.i=i;S.v=0;S.mode='explore';S.q=null;S.t=performance.now();touch()}
+function startQuiz(){S.mode='quiz';S.q={n:0,score:0,order:shuffle([1,2,3,4,5]).slice(0,ROUNDS)};round()}
+function round(){const q=S.q;S.i=q.order[q.n];S.v=S.i===4?1:0;S.lv=1+(Math.random()*2|0);S.t=performance.now();
+  q.step=0;q.sel=0;q.note='';q.opts=opts();touch()}
+function opts(){return shuffle([S.i,...shuffle([1,2,3,4,5].filter(x=>x!==S.i)).slice(0,2)])}
+function answer(j){const q=S.q;q.sel=j;const ok=q.opts[j]===S.i;if(ok)q.score++;
+  if(q.step===0){q.note=(ok?'صح! ':'الجواب: ')+C[S.i].n;q.step=1;q.sel=0;q.opts=opts()}
+  else{q.note=(ok?'صح! ':'الأنسب: ')+C[S.i].fix;q.step=2}
+  touch()}
+function R(){const q=S.q;
+  if(S.mode==='quiz'){
+    if(q.step<2)answer(q.sel);
+    else if(q.step===2){if(++q.n<ROUNDS)round();else{q.step=3;touch()}}
+    else setCond(0);
+  }else if(S.i===C.length-1)startQuiz();else setCond(S.i+1)}
+function L(){if(S.mode==='quiz'){if(S.q.step<2){S.q.sel=(S.q.sel+1)%3;touch()}}
+  else{S.v=(S.v+1)%C[S.i].v.length;S.t=performance.now();touch()}}
+function level(d){S.lv=Math.max(0,Math.min(2,S.lv+d));touch()}
+function prompt_(){const q=S.q;return q.step===0?`وش الحالة؟${S.i===4?' (غطّينا العين السليمة)':''}`:q.step===1?'وش العلاج الأنسب؟':q.step===2?'شوف الفرق بعد العلاج':`خلصت! نتيجتك ${q.score} من ${ROUNDS*2}`}
+const optText=o=>S.q.step===0?C[o].n:C[o].fix;
+const seeText=()=>natural()&&S.i?'كذا يشوف الشخص نظره سليم. بدّل العرض وقارن.':C[S.i].see[S.v]||C[S.i].see[0];
+
+/* ============ لوحة الصفحة ============ */
+function ui(){
+  $('conds').innerHTML=C.map((c,i)=>`<button data-c="${i}" aria-pressed="${S.mode==='explore'&&S.i===i}">${c.n}</button>`).join('')+`<button data-c="q" aria-pressed="${S.mode==='quiz'}">خمّن الحالة</button>`;
+  const q=S.q;let h;
+  if(S.mode==='quiz'){
+    h=`<p>${q.note||`الجولة ${q.n+1} من ${ROUNDS}`}</p><h2>${prompt_()}</h2>`;
+    h+=q.step<2?`<div class="row">${q.opts.map((o,j)=>`<button data-o="${j}">${optText(o)}</button>`).join('')}</div>`
+      :`${q.step===2?`<p>علامة تنتبه لها: ${C[S.i].sign}.</p>`:''}<div class="row"><button data-r="1">${q.step===2?(q.n+1<ROUNDS?'الجولة التالية':'النتيجة'):'رجوع للحالات'}</button></div>`;
+  }else{const c=C[S.i];
+    h=`<h2>${c.n}</h2><p>${seeText()}</p>${c.sign?`<p><b>علامة تنتبه لها:</b> ${c.sign}.</p>`:''}`;
+    if(c.v.length>1)h+=`<div class="row">${c.v.map((v,j)=>`<button data-v="${j}" aria-pressed="${S.v===j}">${v}</button>`).join('')}</div><div class="row">${LV.map((v,j)=>`<button data-l="${j}" aria-pressed="${S.lv===j}">${v}</button>`).join('')}</div>`;
+  }
+  if(S.camOn&&S.mode!=='end')h+=`<div class="row"><button data-n="0" aria-pressed="${!S.near}">أنظر لشي بعيد</button><button data-n="1" aria-pressed="${S.near}">أنظر لشي قريب</button></div>`;
+  $('info').innerHTML=h;
+}
+$('panel').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+  if(d.c==='q')startQuiz();else if(d.c)setCond(+d.c);else if(d.o)answer(+d.o);else if(d.r)R();
+  else if(d.v){S.v=+d.v;S.t=performance.now();touch()}else if(d.l){S.lv=+d.l;touch()}else if(d.n){S.near=d.n==='1';touch()}});
+
+/* ============ لوحة داخل النظارة ============ */
+const H=document.createElement('canvas');H.width=1024;H.height=440;const hx=H.getContext('2d');let hudDirty=true;
+function wrap(t,x,y,w,lh){let l='';for(const p of t.split(' ')){if(l&&hx.measureText(l+' '+p).width>w){hx.fillText(l,x,y);y+=lh;l=p}else l=l?l+' '+p:p}hx.fillText(l,x,y);return y+lh}
+function hud(){
+  const B='"Baloo Bhaijaan 2",Tahoma',T='Tajawal,Tahoma',ph=S.view==='phone',q=S.q;
+  hx.clearRect(0,0,1024,440);hx.direction='rtl';hx.textAlign='right';hx.textBaseline='alphabetic';
+  hx.fillStyle='#fffaf3f2';hx.beginPath();hx.roundRect(6,6,1012,428,46);hx.fill();
+  hx.fillStyle='#3b2a4a';
+  if(S.mode==='quiz'){
+    hx.font='500 34px '+T;hx.fillText(q.note||`الجولة ${q.n+1} من ${ROUNDS}`,970,64);
+    hx.font='800 50px '+B;hx.fillText(prompt_(),970,128);
+    if(q.step<2)q.opts.forEach((o,j)=>{const y=156+j*70,on=j===q.sel;hx.fillStyle=on?'#3b2a4a':'#bfe8d9';hx.beginPath();hx.roundRect(40,y,944,62,20);hx.fill();hx.fillStyle=on?'#fffaf3':'#3b2a4a';hx.font='600 34px '+B;hx.fillText(optText(o),960,y+43)});
+    else if(q.step===2){hx.font='500 36px '+T;wrap('علامة تنتبه لها: '+C[S.i].sign+'.',970,200,910,50)}
+    hx.fillStyle='#8a3426';hx.font='700 28px '+T;
+    hx.fillText(q.step<2?(ph?'ضغطة طويلة: تنقّل، ضغطة قصيرة: تأكيد':'اليسار: تنقّل، اليمين: تأكيد'):(ph?'ضغطة قصيرة: التالي':'اليمين: التالي'),970,410);
+  }else{const c=C[S.i];
+    hx.font='800 58px '+B;hx.fillText(c.n,970,78);
+    if(c.v.length>1){hx.textAlign='left';hx.font='600 32px '+B;hx.fillText(natural()?'نظر طبيعي':LV[S.lv]+(S.i===3||S.i===4?(S.eye?'، العين اليمنى':'، العين اليسرى'):''),54,72);hx.textAlign='right'}
+    if(c.v.length>1){hx.font='700 34px '+T;hx.fillText(c.v[S.v],970,132)}
+    hx.font='500 36px '+T;wrap(seeText(),970,190,910,50);
+    hx.fillStyle='#8a3426';hx.font='700 28px '+T;
+    const nx=S.i===C.length-1?'ابدأ التخمين':'الحالة التالية';
+    hx.fillText(ph?`ضغطة قصيرة: ${nx}، ضغطة طويلة: بدّل العرض`:`اليمين: ${nx}، اليسار: بدّل العرض`,970,410);
+  }
+  hudDirty=true;
+}
+
+/* ============ المشهد التجريبي (لما ما تكون فيه كاميرا) ============ */
+const scene=document.createElement('canvas'),mask=document.createElement('canvas');
+function drawScene(){
+  const W=scene.width=1280,Hh=scene.height=960;mask.width=320;mask.height=240;
+  const x=scene.getContext('2d'),m=mask.getContext('2d');
+  const r=(c,a,b,w,h,q=0)=>{x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,q);x.fill()},o=(c,a,b,q,s=q)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,q,s,0,0,7);x.fill()};
+  let g=x.createLinearGradient(0,0,0,560);g.addColorStop(0,'#8fd0ee');g.addColorStop(1,'#fdeccb');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+  o('#ffd257',1090,150,62);for(const[a,b,s]of[[260,150,1],[760,110,.8]]){o('#fff',a,b,70*s,34*s);o('#fff',a+55*s,b+12*s,60*s,28*s);o('#fff',a-55*s,b+14*s,52*s,24*s)}
+  // بيوت
+  [['#e9b08c',60,290,210,270],['#f3d9b1',290,230,180,330],['#d98d78',500,320,200,240],['#efe0c4',850,260,190,300],['#dba37f',1060,320,220,240]].forEach(([c,a,b,w,h])=>{r(c,a,b,w,h);r('#00000022',a+w-24,b,24,h);for(let i=0;i<3;i++)for(let j=0;j<Math.floor(h/90);j++){r('#4a6d85',a+22+i*(w-50)/3,b+26+j*84,34,46,17)}});
+  r('#7fae6c',0,555,W,120);r('#8d8a94',0,640,W,130);for(let i=0;i<9;i++)r('#fff',i*160,700,84,9);
+  // نخل
+  for(const a of[770,30]){r('#8a5f3c',a,330,22,240,8);for(let i=0;i<8;i++){x.save();x.translate(a+11,330);x.rotate(i*Math.PI/4+.3);o('#4c8f55',55,0,60,13);x.restore()}}
+  // لوحة
+  r('#5d5560',566,300,12,300);r('#1f7a5c',480,190,290,150,14);x.strokeStyle='#fff';x.lineWidth=5;x.strokeRect(490,200,270,130);
+  x.fillStyle='#fff';x.textAlign='center';x.direction='rtl';x.font='800 50px "Baloo Bhaijaan 2",Tahoma';x.fillText('المدرسة',625,258);x.font='700 34px Tajawal,Tahoma';x.fillText('٢٠٠ متر',625,308);
+  // باص
+  r('#f7b92e',880,520,300,140,24);for(let i=0;i<4;i++)r('#dff1fa',900+i*68,542,54,46,8);r('#3b2a4a',880,606,300,8);o('#2c2733',945,662,28);o('#2c2733',1115,662,28);o('#ccc',945,662,11);o('#ccc',1115,662,11);
+  // طفل بعيد
+  o('#7a4a33',330,560,20);r('#e4604e',308,578,44,62,14);r('#3f5fa8',312,634,15,42);r('#3f5fa8',333,634,15,42);
+  // قريب: كتاب ويدين
+  const near=()=>{x.save();x.translate(640,840);x.rotate(-.03);
+    r('#b9485a',-370,-135,740,330,18);r('#fffaf0',-352,-150,348,320,10);r('#fffaf0',4,-150,348,320,10);r('#00000018',-14,-150,28,320);
+    x.fillStyle='#33263f';x.font='800 46px "Baloo Bhaijaan 2",Tahoma';x.textAlign='center';x.fillText('القط والفراشة',178,-85);
+    x.font='500 30px Tajawal,Tahoma';['كان القط يجري خلف','فراشة ملونة في الحديقة،','ثم نام تحت الشجرة.'].forEach((t,i)=>x.fillText(t,178,-30+i*46));
+    o('#f0a35a',-185,20,80,62);o('#f0a35a',-120,-35,44,40);x.beginPath();x.moveTo(-152,-60);x.lineTo(-140,-104);x.lineTo(-118,-70);x.moveTo(-112,-72);x.lineTo(-92,-102);x.lineTo(-84,-54);x.fill();o('#33263f',-132,-38,5,7);o('#33263f',-106,-38,5,7);
+    o('#9a7be0',-255,-95,24,17);o('#c9b3ff',-225,-88,20,15);
+    o('#c98e6b',-372,60,44,62);o('#c98e6b',372,60,44,62);x.restore()};
+  near();
+  m.fillStyle='#000';m.fillRect(0,0,320,240);m.save();m.scale(.25,.25);m.translate(640,840);m.rotate(-.03);m.fillStyle='#fff';m.fillRect(-416,-152,832,360);m.restore();
+}
+
+/* ============ WebGL ============ */
+const cv=$('c'),gl=cv.getContext('webgl2',{alpha:true,antialias:false,preserveDrawingBuffer:false});
+if(!gl){$('msg').textContent='هذا المتصفح ما يدعم WebGL2. جرّب متصفح أحدث.';throw Error('webgl2')}
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\n'+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+  gl.linkProgram(p);const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
+const V=`in vec2 a;uniform mat4 M;out vec2 uv;void main(){uv=a*.5+.5;gl_Position=M*vec4(a,-1.,1.);}`;
+// تغبيش موجّه: الشدة تختلف بين القريب والبعيد حسب القناع
+const pBlur=prog(V,`precision highp float;in vec2 uv;uniform sampler2D T,K;uniform vec2 dir,sg;out vec4 o;
+void main(){float s=mix(sg.x,sg.y,texture(K,uv).r);if(s<.35){o=vec4(texture(T,uv).rgb,1.);return;}
+ vec3 c=vec3(0.);float w=0.;for(int i=-10;i<=10;i++){float t=float(i)*.26;float g=exp(-.5*t*t);c+=texture(T,uv+dir*t*s).rgb*g;w+=g;}o=vec4(c/w,1.);}`);
+const pDraw=prog(V,`precision highp float;in vec2 uv;uniform sampler2D T;uniform float al,wob,con,edge,dark,tm;out vec4 o;
+void main(){vec2 p=uv+wob*vec2(sin(uv.y*46.+tm*.7)+sin(uv.x*31.),sin(uv.x*39.-tm*.6)+sin(uv.y*27.))*.0035;
+ vec3 c=texture(T,p).rgb;float g=dot(c,vec3(.3,.59,.11));c=mix(c,mix(vec3(g),vec3(.5),.42),con);
+ vec2 e=smoothstep(vec2(0.),vec2(max(edge,1e-4)),uv)*smoothstep(vec2(0.),vec2(max(edge,1e-4)),1.-uv);
+ o=vec4(c*mix(1.,e.x*e.y,step(1e-3,edge))*(1.-dark),al);}`);
+const pHud=prog(V,`precision highp float;in vec2 uv;uniform sampler2D T;uniform float al;out vec4 o;void main(){vec4 c=texture(T,uv);o=vec4(c.rgb,c.a*al);}`);
+const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+for(const p of[pBlur,pDraw,pHud]){const a=gl.getAttribLocation(p.p,'a');p.a=a}
+gl.enableVertexAttribArray(0);
+const quad=p=>{gl.enableVertexAttribArray(p.a);gl.vertexAttribPointer(p.a,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+const up=(t,s)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s)};
+const bind=(n,t)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,t);gl.activeTexture(gl.TEXTURE0)};
+const tScene=tex(),tMask=tex(),tHud=tex(),tFlat=tex(),tCam=[tex(),tex()];
+const mk=()=>({t:tex(),f:gl.createFramebuffer(),w:0,h:0});const tmp=mk(),eyeOut=[mk(),mk()];
+const size=(b,w,h)=>{if(b.w===w&&b.h===h)return;b.w=w;b.h=h;gl.bindTexture(gl.TEXTURE_2D,b.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,b.t,0)};
+const I=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o};
+const rot=m=>{const o=new Float32Array(m);o[12]=o[13]=o[14]=0;return o};
+const rx=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1])};
+const ry=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1])};
+const sc=(x,y,z,tx=0,ty=0,tz=0)=>new Float32Array([x,0,0,0,0,y,0,0,0,0,z,0,tx,ty,tz,1]);
+
+/* ============ الكاميرا ============ */
+const isQuest=/OculusBrowser/i.test(navigator.userAgent);
+let vids=[];
+async function open_(c){const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{width:{ideal:1280},height:{ideal:960},...c}});
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=s;await v.play();v._id=s.getVideoTracks()[0].getSettings().deviceId;return v}
+async function camera(){
+  if(vids.length)return true;
+  if(!navigator.mediaDevices?.getUserMedia){$('msg').textContent='الكاميرا تحتاج فتح الصفحة من رابط https. الحين تشوف المشهد التجريبي.';return false}
+  try{
+    const a=await open_({facingMode:{ideal:'environment'}});vids=[a];
+    if(isQuest)try{ // كويست 3: كاميرا لكل عين
+      const back=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&/back|environment|passthrough/i.test(d.label)&&d.deviceId!==a._id);
+      if(back.length)vids.push(await open_({deviceId:{exact:back[0].deviceId}}));
+    }catch(e){console.warn('second camera',e)}
+    vids.forEach(v=>v.srcObject.getVideoTracks()[0].addEventListener('ended',()=>{stopCam();$('msg').textContent='انقطعت الكاميرا. شغّلها من جديد.'}));
+    S.camOn=true;$('cam').textContent='أوقف الكاميرا';$('msg').textContent=isQuest&&vids.length===2?'الكاميرتين شغالة.':'الكاميرا شغالة.';touch();return true;
+  }catch(e){console.warn(e);stopCam();$('msg').textContent=e.name==='NotFoundError'?'ما لقيت كاميرا متاحة للمتصفح على هذا الجهاز. تقدر تكمل بالمشهد التجريبي.':'الكاميرا ما انفتحت. اسمح بها من إعدادات الموقع في المتصفح، أو كمّل بالمشهد التجريبي.';return false}
+}
+function stopCam(){vids.forEach(v=>v.srcObject?.getTracks().forEach(t=>t.stop()));vids=[];S.camOn=false;$('cam').textContent='جرّب الكاميرا هنا';touch()}
+
+/* ============ حساب التأثير ============ */
+// تغبيش العين بالدرجات ≈ حجم البؤبؤ (4 مم) × الخطأ بالديوبتر
+const cal={fov:73,pitch:-11};try{Object.assign(cal,JSON.parse(localStorage.eyeCal||'{}'))}catch{}
+const HF=()=>vids.length?(isQuest?cal.fov:65):73;
+const cur=[0,1].map(()=>({f:0,n:0,af:0,an:0,wob:0,con:0,dark:0,yaw:0}));
+function target(e,now){
+  const t={f:0,n:0,af:0,an:0,wob:0,con:0,dark:0,yaw:0};if(natural()||!S.i)return t;
+  const k=C[S.i].k,l=S.lv,bad=e===S.eye;
+  if(k==='myopia'){const M=[1.5,3,5.5][l];t.f=M;t.n=Math.max(0,M-3)}
+  if(k==='hyper'){const h=[3,5,7][l],strain=1+.22*Math.sin(now/900);t.f=Math.max(0,h-5)*strain;t.n=Math.max(0,h+3-5)*strain}
+  if(k==='astig')t.af=t.an=[2,3.5,5.5][l];
+  if(k==='strab'){if(S.v===1&&S.mode==='explore'){if(bad)t.dark=1}else if(bad)t.yaw=(e?-1:1)*[5,8,12][l]}
+  if(k==='ambly'){if(bad){t.f=t.n=[1.5,3,4.5][l];t.wob=[.5,1,1.6][l];t.con=[.3,.55,.75][l]}else if(S.v===1)t.dark=1}
+  return t}
+
+const lastT=[-1,-1];let fresh=false,prev=0;
+function prepare(now){
+  const dt=Math.min(.1,(now-prev)/1000);prev=now;const a=1-Math.exp(-dt*5);
+  if(S.mode==='explore'&&S.i===3&&S.v===0&&now-S.t>40000){S.v=2;touch()}
+  fresh=false;const n=vids.length;
+  for(let i=0;i<n;i++){const v=vids[i];if(v.readyState>=2&&v.currentTime!==lastT[i]){lastT[i]=v.currentTime;up(tCam[i],v);fresh=true}}
+  if(hudDirty){up(tHud,H);hudDirty=false}
+  if(n){const b=S.near?255:0;gl.bindTexture(gl.TEXTURE_2D,tFlat);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([b,b,b,255]))}
+  gl.disable(gl.BLEND);gl.useProgram(pBlur.p);gl.uniform1i(pBlur.u.K,1);gl.uniform1i(pBlur.u.T,0);gl.uniformMatrix4fv(pBlur.u.M,false,sc(1,1,1));
+  bind(1,n?tFlat:tMask);
+  for(let e=0;e<2;e++){
+    const T=target(e,now),c=cur[e];for(const k in c)c[k]+=(T[k]-c[k])*a;
+    const vi=n===2?($('swap').checked?1-e:e):0,src=n?tCam[vi]:tScene,sw=n?vids[vi].videoWidth||4:1280,sh=n?vids[vi].videoHeight||3:960,k=Math.min(1,1024/Math.max(sw,sh)),w=Math.round(sw*k),h=Math.round(sh*k);
+    size(tmp,w,h);size(eyeOut[e],w,h);eyeOut[e].asp=w/h;gl.viewport(0,0,w,h);
+    const px=d=>d*.004/D*(Math.max(w,h)/HF())/2.6; // ديوبتر ← بكسل
+    const th=25*D,cx=Math.cos(th),cy=Math.sin(th);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,tmp.f);bind(0,src);gl.uniform2f(pBlur.u.dir,cx/w,cy/h);gl.uniform2f(pBlur.u.sg,px(c.f+c.af),px(c.n+c.an));quad(pBlur);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,eyeOut[e].f);bind(0,tmp.t);gl.uniform2f(pBlur.u.dir,-cy/w,cx/h);gl.uniform2f(pBlur.u.sg,px(c.f),px(c.n));quad(pBlur);
+  }
+}
+function drawEye(e,M,alpha,edge,now,dark){const c=cur[e],u=pDraw.u;gl.useProgram(pDraw.p);bind(0,eyeOut[e].t);gl.uniform1i(u.T,0);gl.uniformMatrix4fv(u.M,false,M);
+  gl.uniform1f(u.al,alpha);gl.uniform1f(u.wob,c.wob);gl.uniform1f(u.con,c.con);gl.uniform1f(u.edge,edge);gl.uniform1f(u.dark,dark??c.dark);gl.uniform1f(u.tm,now/1000);quad(pDraw)}
+function drawHud(M,now){const al=S.mode==='quiz'?1:Math.max(0,Math.min(1,(9000-(now-hudT))/700));if(al<=0)return;
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(pHud.p);bind(0,tHud);gl.uniform1i(pHud.u.T,0);gl.uniform1f(pHud.u.al,al);gl.uniformMatrix4fv(pHud.u.M,false,M);quad(pHud);gl.disable(gl.BLEND)}
+
+/* ============ العرض على الشاشة ونظارة الجوال ============ */
+function cover(e,w,h,yaw){const a=eyeOut[e].asp,b=w/h,z=yaw?1.0:1;let x=1,y=1;if(a>b)x=a/b;else y=b/a;return sc(x*z,y*z,1,-yaw/(HF()/2)*x,0)}
+let xrS=null;
+function frame(now){
+  requestAnimationFrame(frame);if(xrS)return;
+  const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h||(r.bottom<0&&S.view!=='phone'))return;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  prepare(now);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  if(S.view==='phone'){for(let e=0;e<2;e++){const x=e?w-(w>>1):0,vw=w>>1;gl.enable(gl.SCISSOR_TEST);gl.scissor(x,0,vw,h);gl.viewport(x,0,vw,h);
+      drawEye(e,cover(e,vw,h,cur[e].yaw),1,.04,now);const s=.62;drawHud(sc(s,s*vw/h*440/1024,1,0,-.5),now)}gl.disable(gl.SCISSOR_TEST);return}
+  // شاشة وحدة: ندمج صورة العينين
+  const good=1-S.eye,bad=S.eye,k=S.i?C[S.i].k:'';
+  if(k==='ambly'){const f=cur[good].dark;drawEye(good,cover(good,w,h,0),1,0,now,0);if(f>.01){blend();drawEye(bad,cover(bad,w,h,0),f,0,now,0);gl.disable(gl.BLEND)}}
+  else{drawEye(good,cover(good,w,h,cur[good].yaw),1,0,now,0);if(Math.abs(cur[bad].yaw)>.05){blend();drawEye(bad,cover(bad,w,h,cur[bad].yaw),.5,0,now,0);gl.disable(gl.BLEND)}}
+}
+const blend=()=>{gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)};
+
+/* ميلان الراس يحدد قريب/بعيد */
+const tilt=deg=>{const n=S.near?deg<-17:deg<-25;if(n!==S.near){S.near=n;ui()}};
+let onTilt=null;
+async function phoneOn(){
+  try{if(window.DeviceOrientationEvent?.requestPermission)await DeviceOrientationEvent.requestPermission()}catch{}
+  const full=document.documentElement.requestFullscreen?.();try{await full;await screen.orientation.lock('landscape')}catch{}
+  await camera();S.view='phone';document.body.classList.add('phone');
+  try{phoneOn.wl=await navigator.wakeLock?.request('screen')}catch{}
+  onTilt=e=>{if(e.beta==null)return;tilt(Math.asin(-Math.cos(e.beta*D)*Math.cos(e.gamma*D))/D)};addEventListener('deviceorientation',onTilt);touch()}
+function phoneOff(){S.view='flat';document.body.classList.remove('phone');removeEventListener('deviceorientation',onTilt);phoneOn.wl?.release?.();if(document.fullscreenElement)document.exitFullscreen();touch()}
+let down=0;cv.addEventListener('pointerdown',()=>{down=performance.now()});cv.addEventListener('pointerup',()=>{if(S.view==='phone'&&down)performance.now()-down>550?L():R();down=0});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.view==='phone')phoneOff()});
+$('exit').onclick=phoneOff;$('phone').onclick=phoneOn;$('cam').onclick=()=>vids.length?stopCam():camera();
+
+/* ============ WebXR ============ */
+const LAT=55;let hist=[],cap=null,ref=null,stick={};
+async function enter(){
+  $('xr').disabled=true;
+  try{
+    await camera();
+    const ar=await navigator.xr.isSessionSupported('immersive-ar').catch(()=>false);
+    const s=await navigator.xr.requestSession(ar?'immersive-ar':'immersive-vr',{optionalFeatures:['hand-tracking','local-floor']});
+    await gl.makeXRCompatible();s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl,{alpha:true,antialias:false})});
+    ref=await s.requestReferenceSpace('local');xrS=s;S.view='xr';hist=[];cap=null;
+    s.addEventListener('select',e=>e.inputSource.handedness==='left'?L():R());
+    s.addEventListener('end',()=>{xrS=null;S.view='flat';touch()});
+    touch();s.requestAnimationFrame(xrFrame);
+  }catch(e){console.warn(e);$('msg').textContent='ما قدرت أبدأ وضع VR ('+(e.name||'خطأ')+'). اضغط الزر مرة ثانية.'}
+  $('xr').disabled=false}
+$('xr').onclick=enter;
+function sticks(s){for(const i of s.inputSources){const g=i.gamepad;if(!g||g.axes.length<4||i.hand)continue;const x=g.axes[2],y=g.axes[3],h=i.handedness;
+  if(h==='left'){if(Math.abs(y)>.3){cal.pitch=Math.max(-30,Math.min(15,cal.pitch-y*.15));save()}if(Math.abs(x)>.3){cal.fov=Math.max(50,Math.min(105,cal.fov+x*.2));save()}}
+  else{const on=Math.abs(x)>.7||Math.abs(y)>.7;if(on&&!stick[h]){if(Math.abs(y)>Math.abs(x))level(y<0?1:-1);else{S.eye=x>0?1:0;touch()}}stick[h]=on}}}
+let sv=0;function save(){clearTimeout(sv);sv=setTimeout(()=>{try{localStorage.eyeCal=JSON.stringify(cal)}catch{}},500)}
+function xrFrame(now,f){
+  const s=f.session;s.requestAnimationFrame(xrFrame);const pose=f.getViewerPose(ref);if(!pose)return;
+  now=performance.now();sticks(s);
+  const hm=pose.transform.matrix;tilt(Math.asin(Math.max(-1,Math.min(1,-hm[9])))/D);
+  prepare(now);
+  // نثبّت صورة الكاميرا على اتجاه الراس وقت التقاطها، عشان نقلل الإحساس بالتأخير
+  hist.push([now,rot(hm)]);while(hist.length>40)hist.shift();
+  if(!vids.length)cap=rot(hm);else if(fresh||!cap){cap=hist[0][1];for(const p of hist)if(p[0]<=now-LAT)cap=p[1]}
+  const L_=s.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,L_.framebuffer);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  pose.views.forEach((v,i)=>{const e=v.eye==='right'?1:v.eye==='left'?0:i%2,p=L_.getViewport(v);gl.viewport(p.x,p.y,p.width,p.height);
+    const inv=v.transform.inverse.matrix,tx=Math.tan(HF()*D/2)*10,ty=tx/eyeOut[e].asp;
+    let m=mul(rot(inv),cap);if(vids.length&&isQuest)m=mul(m,rx(cal.pitch*D));m=mul(m,ry(cur[e].yaw*D));
+    drawEye(e,mul(v.projectionMatrix,mul(m,sc(tx,ty,10))),1,.05,now);
+    drawHud(mul(v.projectionMatrix,mul(mul(inv,hm),mul(rx(-17*D),sc(.52,.52*440/1024,1.6)))),now)});
+}
+(async()=>{let ok=false;try{ok=!!navigator.xr&&(await navigator.xr.isSessionSupported('immersive-ar')||await navigator.xr.isSessionSupported('immersive-vr'))}catch{}
+  if(!ok){$('xr').disabled=true;$('msg').textContent='زر «ادخل VR» يشتغل لما تفتح الرابط من متصفح النظارة نفسها.'}})();
+
+/* ============ البداية ============ */
+const boot=()=>{drawScene();up(tScene,scene);up(tMask,mask);hud()};
+boot();touch();requestAnimationFrame(frame);
+Promise.all(['800 40px "Baloo Bhaijaan 2"','600 40px "Baloo Bhaijaan 2"','500 30px Tajawal','700 30px Tajawal'].map(f=>document.fonts.load(f,'عين'))).then(boot).catch(()=>{});
+}
+</script>
+</body>
+</html>
