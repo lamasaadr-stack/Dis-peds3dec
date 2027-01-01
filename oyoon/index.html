@@ -61,19 +61,24 @@ $('view').onclick=next;
 
 /* ============ البطاقة داخل النظارة ============ */
 const PW=1000,PH=480,H=document.createElement('canvas');H.width=PW;H.height=PH;const hx=H.getContext('2d');let hudDirty=true,hover=false;
-const EXIT={x:40,y:345,w:300,h:100};
-const onExit=h=>h.t&&h.x>=EXIT.x-25&&h.x<=EXIT.x+EXIT.w+25&&h.y>=EXIT.y-25&&h.y<=EXIT.y+EXIT.h+25;
+let hold=0; // نسبة الضغط المطوّل
+const EXIT={x:40,y:290,w:440,h:150};
+const onExit=h=>h.t&&h.x<=EXIT.x+EXIT.w+10&&h.y>=EXIT.y-40; // الركن كله يُحسب خروج
 function hud(){
   const B='"Baloo Bhaijaan 2",Tahoma',T='Tajawal,Tahoma',c=C[S.i];
   const box=(f,x,y,w,h,q)=>{hx.fillStyle=f;hx.beginPath();hx.roundRect(x,y,w,h,q);hx.fill()};
   const fit=(t,x,y,w,fs,f)=>{do hx.font=f.replace('#',fs--);while(hx.measureText(t).width>w&&fs>24);hx.fillText(t,x,y)};
   hx.clearRect(0,0,PW,PH);hx.direction='rtl';hx.textAlign='center';hx.textBaseline='alphabetic';box('#fffaf3f5',6,6,PW-12,PH-12,64);
-  hx.fillStyle='#3b2a4a';fit(c.n,PW/2,120,900,92,'800 #px '+B);
-  fit(S.i&&!S.camOn?'الكاميرا غير مسموحة. هذا مشهد مرسوم.':c.see,PW/2,200,900,46,'500 #px '+T);
-  C.forEach((_,i)=>box(i===S.i?'#f2705c':'#3b2a4a33',PW/2+(C.length/2-i)*52-41,245,i===S.i?30:30,30,15));
-  box('#f79a8a',EXIT.x,EXIT.y,EXIT.w,EXIT.h,34);if(hover){hx.strokeStyle='#3b2a4a';hx.lineWidth=9;hx.stroke()}
-  hx.fillStyle='#3b2a4a';hx.font='800 50px '+B;hx.fillText('خروج',EXIT.x+EXIT.w/2,EXIT.y+67);
-  box('#bfe8d9',370,EXIT.y,590,EXIT.h,34);hx.fillStyle='#3b2a4a';hx.font='800 46px '+B;hx.fillText('اضغط للحالة التالية',665,EXIT.y+66);
+  hx.fillStyle='#3b2a4a';fit(c.n,PW/2,112,900,92,'800 #px '+B);
+  fit(S.i&&!S.camOn?'الكاميرا غير مسموحة. هذا مشهد مرسوم.':c.see,PW/2,186,900,46,'500 #px '+T);
+  C.forEach((_,i)=>box(i===S.i?'#f2705c':'#3b2a4a33',PW/2+(C.length/2-i)*52-41,222,30,30,15));
+  box('#f79a8a',EXIT.x,EXIT.y,EXIT.w,EXIT.h,40);
+  if(hold>0){hx.save();hx.clip();hx.fillStyle='#f2705c';hx.fillRect(EXIT.x+EXIT.w*(1-hold),EXIT.y,EXIT.w*hold,EXIT.h);hx.restore();hx.beginPath();hx.roundRect(EXIT.x,EXIT.y,EXIT.w,EXIT.h,40)}
+  if(hover||hold>0){hx.strokeStyle='#3b2a4a';hx.lineWidth=10;hx.stroke()}
+  hx.fillStyle='#3b2a4a';hx.font='800 62px '+B;hx.fillText('خروج',EXIT.x+EXIT.w/2,EXIT.y+72);
+  hx.font='700 36px '+T;hx.fillText('اضغط مطوّل',EXIT.x+EXIT.w/2,EXIT.y+122);
+  box('#bfe8d9',520,EXIT.y,440,EXIT.h,40);hx.fillStyle='#3b2a4a';hx.font='800 62px '+B;hx.fillText('التالي',740,EXIT.y+72);
+  hx.font='700 36px '+T;hx.fillText('ضغطة وحدة',740,EXIT.y+122);
   hudDirty=true;
 }
 
@@ -221,28 +226,32 @@ function frame(now){
 const blend=()=>{gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)};
 
 /* ميلان الراس يحدد قريب/بعيد */
-const tilt=deg=>{const n=S.near?deg<-17:deg<-25;if(n!==S.near){S.near=n}};
+const tilt=deg=>{const n=S.near?deg<-31:deg<-37;if(n!==S.near){S.near=n}};
 /* ============ WebXR ============ */
-const LAT=55;let hist=[],cap=null,ref=null,stick={},panel=null,pYaw=0,lastP=0,rays=[];
-const PS=.62; // عرض اللوحة بالمتر
-function place(hm){ // قدامك وتحت مستوى النظر، عشان ما تغطي الواقع
-  const l=Math.hypot(hm[8],hm[10])||1,yaw=Math.atan2(hm[8]/l,hm[10]/l),fx=-Math.sin(yaw),fz=-Math.cos(yaw);
-  pYaw=yaw;panel=mul(sc(1,1,1,hm[12]+fx*1.05,hm[13]-.42,hm[14]+fz*1.05),mul(ry(yaw),rx(-.38)))}
+const LAT=55;let hist=[],cap=null,ref=null,stick={},panel=null,pYaw=0,pos=null,lastP=0,tPlace=0,press=null,rays=[];
+const PS=.66,DIST=1.9,DROP=.95; // عرض اللوحة بالمتر
+function place(hm,dt){ // بعيدة وتحت النظر، وتمشي مع الراس بنعومة
+  const yaw=Math.atan2(hm[8],hm[10]),turn=Math.atan2(Math.sin(yaw-pYaw),Math.cos(yaw-pYaw));
+  if(!panel){pYaw=yaw;pos=[hm[12],hm[13],hm[14]]}
+  else{const k=1-Math.exp(-dt*6);if(Math.abs(hm[9])<.95)pYaw+=turn*k;pos=pos.map((v,i)=>v+(hm[12+i]-v)*k)}
+  panel=mul(sc(1,1,1,pos[0]-Math.sin(pYaw)*DIST,pos[1]-DROP,pos[2]-Math.cos(pYaw)*DIST),mul(ry(pYaw),rx(-.46)))}
 function cast(m){ // تقاطع الشعاع مع اللوحة
   const o=[m[12],m[13],m[14]],d=[-m[8],-m[9],-m[10]];if(!panel)return{o,d,t:0};
   const ax=k=>[panel[k],panel[k+1],panel[k+2]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],n=ax(8),c=ax(12),dn=dt(d,n);if(dn>-1e-4)return{o,d,t:0};
   const t=dt(c.map((v,i)=>v-o[i]),n)/dn,h=o.map((v,i)=>v+d[i]*t-c[i]),x=dt(h,ax(0))/PS+.5,y=.5-dt(h,ax(4))/(PS*PH/PW);
-  return t>0&&x>=0&&x<=1&&y>=0&&y<=1?{o,d,t,x:x*PW,y:y*PH}:{o,d,t:0}}
-function onSelect(e){const now=performance.now();if(now-lastP<350)return;lastP=now; // ضغطتين بالغلط = وحدة
+  return t>0&&x>=-.2&&x<=1&&y>=0&&y<=1.35?{o,d,t,x:x*PW,y:y*PH}:{o,d,t:0}}
+function onSelect(e){const now=performance.now();if(now-lastP<350)return;lastP=now; // أي ضغطة تنفك قبل اكتمال الخروج = التالي
   const p=e.frame.getPose(e.inputSource.targetRaySpace,ref);if(p&&onExit(cast(p.transform.matrix)))e.frame.session.end();else next()}
-
 async function enter(){
   $('xr').disabled=true;
   try{
     const s=await navigator.xr.requestSession('immersive-ar',{optionalFeatures:['hand-tracking','local-floor']});
     await gl.makeXRCompatible();s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl,{alpha:true,antialias:false})});
-    ref=await s.requestReferenceSpace('local');xrS=s;S.view='xr';hist=[];cap=null;panel=null;hover=false;setCond(0);
+    ref=await s.requestReferenceSpace('local');xrS=s;S.view='xr';hist=[];cap=null;panel=null;press=null;hold=0;hover=false;setCond(0);
     s.addEventListener('select',onSelect);
+    s.addEventListener('selectstart',e=>{press={src:e.inputSource,t:performance.now()}});
+    s.addEventListener('selectend',e=>{if(press?.src===e.inputSource)press=null});
+    s.addEventListener('inputsourceschange',()=>{press=null});
     s.addEventListener('end',()=>{xrS=null;S.view='flat';touch()});
     touch();s.requestAnimationFrame(xrFrame);
   }catch(e){console.warn(e);$('msg').textContent=e.name==='SecurityError'||e.name==='NotAllowedError'?'جاهزة! اضغط «ابدأ» مرة ثانية.':'ما اشتغلت ('+(e.name||'خطأ')+'). اضغط «ابدأ» مرة ثانية.'}
@@ -250,6 +259,7 @@ async function enter(){
 // أول مرة يطلع إذن الكاميرا. لو المتصفح طلب ضغطة جديدة بعدها، تطلع رسالة
 $('xr').onclick=async()=>{$('xr').disabled=true;await camera();await enter()};
 function sticks(s){ // للمنظّم فقط: امسك زر القبضة اليسار وحرّك العصا لضبط الصورة، وX يبدّل الكاميرتين، وY يرجع الأصل
+  for(const i of s.inputSources){const g=i.gamepad,b=g&&!i.hand&&g.buttons[5]?.pressed&&!g.buttons[1]?.pressed;if(b){s.end();return true}}
   for(const i of s.inputSources){const g=i.gamepad;if(!g||i.hand||i.handedness!=='left'||g.axes.length<4)continue;
     const X=g.buttons[4]?.pressed,Y=g.buttons[5]?.pressed;
     if(g.buttons[1]?.pressed){const x=g.axes[2],y=g.axes[3];
@@ -260,14 +270,14 @@ function sticks(s){ // للمنظّم فقط: امسك زر القبضة الي�
 let sv=0;function save(){clearTimeout(sv);sv=setTimeout(()=>{try{localStorage.eyeCal=JSON.stringify(cal)}catch{}},500)}
 function xrFrame(now,f){
   const s=f.session;s.requestAnimationFrame(xrFrame);const pose=f.getViewerPose(ref);if(!pose)return;
-  now=performance.now();sticks(s);
+  now=performance.now();if(sticks(s))return;
   const hm=pose.transform.matrix;tilt(Math.asin(Math.max(-1,Math.min(1,-hm[9])))/D);
   prepare(now);
   // نثبّت صورة الكاميرا على اتجاه الراس وقت التقاطها، عشان نقلل الإحساس بالتأخير
   hist.push([now,rot(hm)]);while(hist.length>40)hist.shift();
   if(!vids.length)cap=rot(hm);else if(fresh||!cap){cap=hist[0][1];for(const p of hist)if(p[0]<=now-LAT)cap=p[1]}
-  { // البطاقة تلحقك إذا لفّيت
-    const yaw=Math.atan2(hm[8],hm[10]),df=Math.abs(Math.atan2(Math.sin(yaw-pYaw),Math.cos(yaw-pYaw)));if(!panel||(df>.7&&Math.abs(hm[9])<.8))place(hm)}
+  place(hm,Math.min(.1,(now-tPlace)/1000));tPlace=now;
+  const hd=press?Math.max(0,Math.min(1,(now-press.t-600)/1100)):0;if(hd!==hold){hold=hd;hud();if(hd===1){s.end();return}}
   rays=[];for(const i of s.inputSources){const p=f.getPose(i.targetRaySpace,ref);if(p){const h=cast(p.transform.matrix);if(onExit(h))rays.push(h)}}
   const hv=rays.length>0;if(hv!==hover){hover=hv;hud()}
   const L_=s.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,L_.framebuffer);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT); // شفاف = الواقع
